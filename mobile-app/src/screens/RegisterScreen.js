@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppTextInput from "../components/AppTextInput";
 import AppButton from "../components/AppButton";
+import { validateRegisterForm } from "../utils/validation";
 import { colors, spacing, radius, typography, shadows } from "../theme/bedtimeTheme";
 
 export default function RegisterScreen({ navigation }) {
@@ -17,33 +18,19 @@ export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
 
   const handleRegister = () => {
-    setError("");
     setStatus("");
+    const result = validateRegisterForm({ name, email, password, confirmPassword });
 
-    if (!name.trim()) {
-      setError("Please enter your name.");
+    if (!result.isValid) {
+      setErrors(result.errors);
       return;
     }
 
-    if (!email.trim() || !email.includes("@")) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
+    setErrors({});
     // Never log real passwords in production
     setStatus("Account created! You can now sign in.");
     setPassword("");
@@ -69,41 +56,58 @@ export default function RegisterScreen({ navigation }) {
             <AppTextInput
               label="Full name"
               value={name}
-              onChangeText={setName}
+              onChangeText={(text) => {
+                setName(text);
+                if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
+              }}
               placeholder="Enter your name"
               autoCapitalize="words"
               autoComplete="name"
+              error={errors.name}
             />
 
             <AppTextInput
               label="Email address"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+              }}
               placeholder="you@example.com"
               keyboardType="email-address"
               autoComplete="email"
+              error={errors.email}
             />
 
             <AppTextInput
               label="Password"
               value={password}
-              onChangeText={setPassword}
-              placeholder="At least 8 characters"
+              onChangeText={(text) => {
+                setPassword(text);
+                if (errors.password) setErrors((prev) => ({ ...prev, password: "" }));
+              }}
+              placeholder="At least 6 characters"
               secureTextEntry
               autoComplete="new-password"
               hint="Passwords are never logged or exposed."
+              error={errors.password}
             />
 
             <AppTextInput
               label="Confirm password"
               value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              onChangeText={(text) => {
+                setConfirmPassword(text);
+                if (errors.confirmPassword) {
+                  setErrors((prev) => ({ ...prev, confirmPassword: "" }));
+                }
+              }}
               placeholder="Re-enter your password"
               secureTextEntry
               autoComplete="new-password"
+              error={errors.confirmPassword}
             />
 
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
             {status ? <Text style={styles.statusText}>{status}</Text> : null}
 
             <View style={styles.actions}>

@@ -11,28 +11,25 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppTextInput from "../components/AppTextInput";
 import AppButton from "../components/AppButton";
+import { validateLoginForm } from "../utils/validation";
 import { colors, spacing, radius, typography, shadows } from "../theme/bedtimeTheme";
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
 
   const handleLogin = () => {
-    setError("");
     setStatus("");
+    const result = validateLoginForm({ email, password });
 
-    if (!email.trim() || !email.includes("@")) {
-      setError("Please enter a valid email address.");
+    if (!result.isValid) {
+      setErrors(result.errors);
       return;
     }
 
-    if (!password) {
-      setError("Please enter your password.");
-      return;
-    }
-
+    setErrors({});
     // Never log real passwords in production
     setStatus("Signing you in safely…");
     setPassword("");
@@ -57,23 +54,30 @@ export default function LoginScreen({ navigation }) {
             <AppTextInput
               label="Email address"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+              }}
               placeholder="you@example.com"
               keyboardType="email-address"
               autoComplete="email"
+              error={errors.email}
             />
 
             <AppTextInput
               label="Password"
               value={password}
-              onChangeText={setPassword}
-              placeholder="Enter your password"
+              onChangeText={(text) => {
+                setPassword(text);
+                if (errors.password) setErrors((prev) => ({ ...prev, password: "" }));
+              }}
+              placeholder="At least 6 characters"
               secureTextEntry
               autoComplete="password"
               hint="Your password is never logged or exposed."
+              error={errors.password}
             />
 
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
             {status ? <Text style={styles.statusText}>{status}</Text> : null}
 
             <AppButton
