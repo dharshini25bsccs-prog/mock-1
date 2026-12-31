@@ -67,7 +67,7 @@ function getGreeting() {
   return "Good evening";
 }
 
-export default function HomeScreen() {
+export default function HomeScreen({ navigation }) {
   const { user, logout } = useAuth();
   const [childNickname, setChildNickname] = useState("Little Star");
   const [draftNickname, setDraftNickname] = useState("Little Star");
@@ -109,8 +109,12 @@ export default function HomeScreen() {
     setStatusMessage(`Starting calm bedtime mode for ${childNickname}…`);
   };
 
-  const handleCardPress = (title) => {
-    setStatusMessage(`Opening ${title} for ${childNickname}…`);
+  const handleCardPress = (card) => {
+    if (card.id === "recordings" && navigation) {
+      navigation.navigate("Library");
+      return;
+    }
+    setStatusMessage(`Opening ${card.title} for ${childNickname}…`);
   };
 
   const confirmLogout = () => {
@@ -181,7 +185,7 @@ export default function HomeScreen() {
               key={card.id}
               style={styles.featureCard}
               activeOpacity={0.85}
-              onPress={() => handleCardPress(card.title)}
+              onPress={() => handleCardPress(card)}
               accessibilityRole="button"
               accessibilityLabel={`${card.title}. ${card.subtitle}`}
             >
