@@ -11,16 +11,20 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppTextInput from "../components/AppTextInput";
 import AppButton from "../components/AppButton";
+import { useAuth } from "../context/AuthContext";
 import { validateLoginForm } from "../utils/validation";
 import { colors, spacing, radius, typography, shadows } from "../theme/bedtimeTheme";
 
 export default function LoginScreen({ navigation }) {
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
+  const [authError, setAuthError] = useState("");
   const [status, setStatus] = useState("");
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    setAuthError("");
     setStatus("");
     const result = validateLoginForm({ email, password });
 
@@ -30,6 +34,13 @@ export default function LoginScreen({ navigation }) {
     }
 
     setErrors({});
+    const response = await login({ email, password });
+
+    if (!response.ok) {
+      setAuthError(response.error);
+      return;
+    }
+
     // Never log real passwords in production
     setStatus("Signing you in safely…");
     setPassword("");
@@ -78,6 +89,11 @@ export default function LoginScreen({ navigation }) {
               error={errors.password}
             />
 
+            {authError ? (
+              <Text style={styles.errorText} accessibilityLiveRegion="polite">
+                {authError}
+              </Text>
+            ) : null}
             {status ? <Text style={styles.statusText}>{status}</Text> : null}
 
             <AppButton

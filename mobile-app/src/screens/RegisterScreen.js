@@ -10,18 +10,22 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppTextInput from "../components/AppTextInput";
 import AppButton from "../components/AppButton";
+import { useAuth } from "../context/AuthContext";
 import { validateRegisterForm } from "../utils/validation";
 import { colors, spacing, radius, typography, shadows } from "../theme/bedtimeTheme";
 
 export default function RegisterScreen({ navigation }) {
+  const { register } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
+  const [authError, setAuthError] = useState("");
   const [status, setStatus] = useState("");
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
+    setAuthError("");
     setStatus("");
     const result = validateRegisterForm({ name, email, password, confirmPassword });
 
@@ -31,8 +35,15 @@ export default function RegisterScreen({ navigation }) {
     }
 
     setErrors({});
+    const response = await register({ name, email, password });
+
+    if (!response.ok) {
+      setAuthError(response.error);
+      return;
+    }
+
     // Never log real passwords in production
-    setStatus("Account created! You can now sign in.");
+    setStatus("Account created! Welcome to RhymeTime.");
     setPassword("");
     setConfirmPassword("");
   };
@@ -108,6 +119,11 @@ export default function RegisterScreen({ navigation }) {
               error={errors.confirmPassword}
             />
 
+            {authError ? (
+              <Text style={styles.errorText} accessibilityLiveRegion="polite">
+                {authError}
+              </Text>
+            ) : null}
             {status ? <Text style={styles.statusText}>{status}</Text> : null}
 
             <View style={styles.actions}>
