@@ -1,12 +1,12 @@
 import React from "react";
-import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import AuthStack from "./src/navigation/AuthStack";
-import HomeScreen from "./src/screens/HomeScreen";
+import AppStack from "./src/navigation/AppStack";
 import { AuthProvider, useAuth } from "./src/context/AuthContext";
-import { colors } from "./src/theme/bedtimeTheme";
+import { colors, spacing, typography } from "./src/theme/bedtimeTheme";
 
 const navigationTheme = {
   ...DefaultTheme,
@@ -27,13 +27,18 @@ function RootNavigator() {
 
   if (isLoading) {
     return (
-      <View style={styles.loading}>
+      <View
+        style={styles.loading}
+        accessibilityRole="progressbar"
+        accessibilityLabel="Checking saved caregiver session"
+      >
         <ActivityIndicator size="large" color={colors.lavender400} />
+        <Text style={styles.loadingText}>Checking saved caregiver session…</Text>
       </View>
     );
   }
 
-  return user ? <HomeScreen /> : <AuthStack />;
+  return user ? <AppStack /> : <AuthStack />;
 }
 
 export default function App() {
@@ -55,5 +60,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.midnight900,
+    padding: spacing.lg,
+  },
+  loadingText: {
+    marginTop: spacing.base,
+    color: colors.cream200,
+    fontSize: typography.sm,
   },
 });
