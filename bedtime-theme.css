@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Bedtime Theme — Calm Design System Tokens & Base Styles
+   Palette: Midnight Blue, Lavender, Cream, Teal
+   Accessibility: High readability, soft contrast, no flashing effects
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Core Brand Palette
+     ------------------------------------------------------------------------ */
+  --color-midnight-950: #0b1021; /* Deepest night canvas */
+  --color-midnight-900: #11182e; /* Primary background */
+  --color-midnight-800: #19223d; /* Elevated surface / card */
+  --color-midnight-700: #243054; /* Hover / nested surface */
+  --color-midnight-600: #33426e; /* Subtle border / divider */
+
+  --color-lavender-300: #cfc6f5; /* Soft lavender highlight */
+  --color-lavender-400: #b4a7eb; /* Primary lavender accent */
+  --color-lavender-500: #9583d6; /* Deeper lavender for active states */
+  --color-lavender-soft: rgba(180, 167, 235, 0.14);
+
+  --color-cream-50:  #fcfaf3; /* Brightest cream text */
+  --color-cream-100: #f4efe1; /* Primary readable body text */
+  --color-cream-200: #e5decb; /* Secondary text */
+  --color-cream-300: #c7bfa8; /* Muted caption / helper text */
+
+  --color-teal-300: #7fd4cd; /* Soft teal highlight */
+  --color-teal-400: #57bab2; /* Primary teal accent */
+  --color-teal-500: #3e9992; /* Deeper teal for hover/pressed */
+  --color-teal-soft: rgba(87, 186, 178, 0.14);
+
+  /* ------------------------------------------------------------------------
+     Common Semantic Colors (Calm, Low-Glare)
+     ------------------------------------------------------------------------ */
+  --color-bg: var(--color-midnight-900);
+  --color-bg-deep: var(--color-midnight-950);
+  --color-surface: var(--color-midnight-800);
+  --color-surface-elevated: var(--color-midnight-700);
+  --color-border: var(--color-midnight-600);
+
+  --color-text: var(--color-cream-100);
+  --color-text-strong: var(--color-cream-50);
+  --color-text-secondary: var(--color-cream-200);
+  --color-text-muted: var(--color-cream-300);
+
+  --color-primary: var(--color-lavender-400);
+  --color-primary-hover: var(--color-lavender-300);
+  --color-secondary: var(--color-teal-400);
+  --color-secondary-hover: var(--color-teal-300);
+
+  --color-success: #6bc7a4;
+  --color-info: #78b7e8;
+  --color-warning: #e6c27a;
+  --color-danger: #d98c96;
+
+  /* ------------------------------------------------------------------------
+     Typography & Font Spacing
+     ------------------------------------------------------------------------ */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Lora", "Georgia", "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+
+  --text-xs: 0.75rem;   /* 12px */
+  --text-sm: 0.875rem;  /* 14px */
+  --text-base: 1rem;    /* 16px */
+  --text-lg: 1.125rem;  /* 18px */
+  --text-xl: 1.375rem;  /* 22px */
+  --text-2xl: 1.75rem;  /* 28px */
+  --text-3xl: 2.25rem;  /* 36px */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0.005em;
+  --tracking-wide: 0.04em;
+
+  /* ------------------------------------------------------------------------
+     Spacing Scale
+     ------------------------------------------------------------------------ */
+  --space-1: 0.25rem;  /*  4px */
+  --space-2: 0.5rem;   /*  8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-8: 3rem;     /* 48px */
+  --space-10: 4rem;    /* 64px */
+
+  /* ------------------------------------------------------------------------
+     Rounded Corners
+     ------------------------------------------------------------------------ */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     Soft Shadows (Ambient, Non-Harsh)
+     ------------------------------------------------------------------------ */
+  --shadow-sm: 0 2px 8px rgba(6, 10, 22, 0.28);
+  --shadow-md: 0 8px 24px rgba(6, 10, 22, 0.36);
+  --shadow-lg: 0 16px 40px rgba(6, 10, 22, 0.45);
+  --shadow-glow-lavender: 0 0 0 3px rgba(180, 167, 235, 0.28);
+  --shadow-glow-teal: 0 0 0 3px rgba(87, 186, 178, 0.28);
+
+  /* ------------------------------------------------------------------------
+     Calm Transitions (No Flashing, No Blinking, No Abrupt Strobes)
+     ------------------------------------------------------------------------ */
+  --transition-calm: 220ms ease-in-out;
+}
+
+/* Base Reset & Readable Defaults */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  background-color: var(--color-bg-deep);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  background: radial-gradient(
+    circle at 18% 0%,
+    #1c2547 0%,
+    var(--color-bg) 48%,
+    var(--color-bg-deep) 100%
+  );
+  background-attachment: fixed;
+  color: var(--color-text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  margin: 0 0 var(--space-3);
+}
+
+h1 { font-size: var(--text-3xl); }
+h2 { font-size: var(--text-2xl); }
+h3 { font-size: var(--text-xl); }
+h4 { font-size: var(--text-lg); }
+
+p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  max-width: 68ch;
+}
+
+a {
+  color: var(--color-secondary);
+  text-decoration: none;
+  transition: color var(--transition-calm);
+}
+
+a:hover {
+  color: var(--color-secondary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Accessible Focus Rings (Steady, Never Flashing) */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-glow-lavender);
+}
+
+/* Layout Helpers */
+.container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.section {
+  margin-bottom: var(--space-8);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* Cards */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-md);
+  transition: background-color var(--transition-calm), border-color var(--transition-calm);
+}
+
+.card:hover {
+  background-color: var(--color-surface-elevated);
+  border-color: rgba(180, 167, 235, 0.35);
+}
+
+/* Badges / Pills */
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  border-radius: var(--radius-full);
+}
+
+.badge-lavender {
+  background-color: var(--color-lavender-soft);
+  color: var(--color-lavender-300);
+}
+
+.badge-teal {
+  background-color: var(--color-teal-soft);
+  color: var(--color-teal-300);
+}
+
+/* Buttons */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-5);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color var(--transition-calm),
+    color var(--transition-calm),
+    border-color var(--transition-calm),
+    box-shadow var(--transition-calm);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-midnight-950);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-midnight-950);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-secondary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-outline {
+  background-color: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-outline:hover {
+  border-color: var(--color-lavender-400);
+  background-color: var(--color-lavender-soft);
+}
+
+/* Form Input */
+.input {
+  width: 100%;
+  max-width: 360px;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text-strong);
+  background-color: var(--color-midnight-950);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-calm), box-shadow var(--transition-calm);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-teal-400);
+  box-shadow: var(--shadow-glow-teal);
+}
+
+/* Respect User Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bedtime Theme — Calm UI Preview</title>
+  <link rel="stylesheet" href="bedtime-theme.css" />
+  <style>
+    .hero {
+      padding: var(--space-8) 0 var(--space-6);
+    }
+
+    .hero-eyebrow {
+      margin-bottom: var(--space-3);
+    }
+
+    .hero p {
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      color: var(--color-text-secondary);
+    }
+
+    .swatch {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .swatch-color {
+      height: 84px;
+    }
+
+    .swatch-info {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .swatch-name {
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-strong);
+      font-size: var(--text-sm);
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .token-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: var(--text-sm);
+    }
+
+    .token-row:last-child {
+      border-bottom: none;
+    }
+
+    .demo-box {
+      background-color: var(--color-midnight-700);
+      border: 1px solid var(--color-border);
+      padding: var(--space-4);
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      text-align: center;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-full);
+      margin-right: var(--space-2);
+    }
+
+    .footer {
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-eyebrow">
+        <span class="badge badge-lavender">Bedtime Theme</span>
+      </div>
+      <h1>A calm, low-glare interface for restful browsing</h1>
+      <p>
+        Built with midnight blue, lavender, cream, and teal. Soft rounded corners,
+        ambient shadows, balanced font spacing, and zero flashing effects keep text
+        comfortable to read at night.
+      </p>
+      <div class="btn-group">
+        <button class="btn btn-primary" type="button">Primary Lavender</button>
+        <button class="btn btn-secondary" type="button">Secondary Teal</button>
+        <button class="btn btn-outline" type="button">Outline Action</button>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>Core Color Palette</h2>
+      <div class="grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-midnight-900);"></div>
+          <div class="swatch-info">
+            <div class="swatch-name">Midnight Blue</div>
+            <div class="swatch-hex">#11182e · Primary background</div>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-lavender-400);"></div>
+          <div class="swatch-info">
+            <div class="swatch-name">Lavender</div>
+            <div class="swatch-hex">#b4a7eb · Primary accent</div>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-cream-100);"></div>
+          <div class="swatch-info">
+            <div class="swatch-name">Cream</div>
+            <div class="swatch-hex">#f4efe1 · Readable body text</div>
+          </div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: var(--color-teal-400);"></div>
+          <div class="swatch-info">
+            <div class="swatch-name">Teal</div>
+            <div class="swatch-hex">#57bab2 · Secondary accent</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Common Semantic Colors</h2>
+      <div class="card">
+        <div class="token-row">
+          <span><span class="status-dot" style="background: var(--color-success);"></span>Success</span>
+          <span class="swatch-hex">#6bc7a4</span>
+        </div>
+        <div class="token-row">
+          <span><span class="status-dot" style="background: var(--color-info);"></span>Info</span>
+          <span class="swatch-hex">#78b7e8</span>
+        </div>
+        <div class="token-row">
+          <span><span class="status-dot" style="background: var(--color-warning);"></span>Warning</span>
+          <span class="swatch-hex">#e6c27a</span>
+        </div>
+        <div class="token-row">
+          <span><span class="status-dot" style="background: var(--color-danger);"></span>Gentle Alert</span>
+          <span class="swatch-hex">#d98c96</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Typography &amp; Font Spacing</h2>
+      <div class="card">
+        <span class="badge badge-teal" style="margin-bottom: var(--space-3);">Readable Hierarchy</span>
+        <h3>Heading 3 — Calm Evening Reading</h3>
+        <p>
+          Body text uses warm cream (<code>#f4efe1</code>) against midnight blue
+          (<code>#11182e</code>) with a relaxed <code>1.6</code> line height and subtle
+          letter spacing so longer paragraphs stay easy on the eyes.
+        </p>
+        <p style="font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: 0;">
+          Muted helper text remains legible without competing with primary content.
+          All transitions are gentle (<code>220ms ease-in-out</code>) and respect
+          <code>prefers-reduced-motion</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Rounded Corners &amp; Soft Shadows</h2>
+      <div class="grid">
+        <div class="demo-box" style="border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);">
+          Small radius (8px)<br />Subtle shadow
+        </div>
+        <div class="demo-box" style="border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+          Medium radius (14px)<br />Soft shadow
+        </div>
+        <div class="demo-box" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+          Large radius (20px)<br />Ambient shadow
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Input Example</h2>
+      <div class="card">
+        <label for="bedtime-note" style="display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-text-strong);">
+          Evening Note
+        </label>
+        <input id="bedtime-note" class="input" type="text" placeholder="Write a quiet thought for tomorrow..." />
+      </div>
+    </section>
+
+    <footer class="footer">
+      Bedtime Theme tokens are defined in <code>bedtime-theme.css</code> and ready to reuse in any web project.
+    </footer>
+  </main>
+</body>
+</html>
