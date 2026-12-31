@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RhymeTime — Welcome</title>
+  <link rel="stylesheet" href="bedtime-theme.css" />
+  <style>
+    .welcome-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6) var(--space-4);
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 920px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .welcome-visual {
+      background: linear-gradient(
+        160deg,
+        var(--color-midnight-950) 0%,
+        #162040 55%,
+        #1d2950 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      border-right: 1px solid var(--color-border);
+    }
+
+    .illustration {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+    }
+
+    .welcome-content {
+      padding: var(--space-8) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand-mark {
+      margin-bottom: var(--space-3);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      color: var(--color-text-strong);
+      margin-bottom: var(--space-3);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .brand-title span {
+      color: var(--color-lavender-300);
+    }
+
+    .tagline {
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+      max-width: 38ch;
+    }
+
+    .auth-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      max-width: 320px;
+    }
+
+    .auth-actions .btn {
+      width: 100%;
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--text-base);
+    }
+
+    .welcome-note {
+      margin-top: var(--space-5);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    /* Gentle Modal-Free Panel Switching */
+    .auth-panel {
+      display: none;
+      margin-top: var(--space-5);
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--color-border);
+      max-width: 320px;
+    }
+
+    .auth-panel.is-active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: var(--space-3);
+    }
+
+    .field label {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-1);
+    }
+
+    .field .input {
+      max-width: 100%;
+    }
+
+    .panel-footer {
+      margin-top: var(--space-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+    }
+
+    @media (max-width: 768px) {
+      .welcome-card {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome-visual {
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-5);
+      }
+
+      .welcome-content {
+        padding: var(--space-6) var(--space-5);
+        align-items: center;
+        text-align: center;
+      }
+
+      .auth-actions,
+      .auth-panel {
+        width: 100%;
+      }
+
+      .field label {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="welcome-page">
+    <section class="welcome-card" aria-label="Welcome to RhymeTime">
+      <!-- Bedtime Illustration: Moon, Stars, and Open Book -->
+      <div class="welcome-visual">
+        <svg
+          class="illustration"
+          viewBox="0 0 360 320"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Calm bedtime illustration featuring a crescent moon, stars, and an open storybook"
+        >
+          <!-- Soft ambient halo behind moon -->
+          <circle cx="180" cy="112" r="88" fill="#B4A7EB" fill-opacity="0.08" />
+          <circle cx="180" cy="112" r="62" fill="#57BAB2" fill-opacity="0.07" />
+
+          <!-- Crescent Moon -->
+          <path
+            d="M202 58C189.2 61.5 178.5 70.6 173.4 82.9C168.3 95.2 169.3 109.2 176.2 120.7C183.1 132.2 195.2 139.9 208.5 141.4C214.2 142 219.9 141.4 225.3 139.6C218 151.6 205.5 159.9 191.2 161.9C176.9 163.9 162.4 159.4 151.9 149.7C141.4 140 136 126.1 137.3 111.9C138.6 97.7 146.4 84.9 158.6 77.1C170.8 69.3 185.7 67.3 199.4 71.7L202 58Z"
+            fill="#F4EFE1"
+          />
+
+          <!-- Static Calm Stars (no flashing) -->
+          <path d="M96 78L99 86L107 89L99 92L96 100L93 92L85 89L93 86L96 78Z" fill="#CFC6F5" />
+          <path d="M268 92L270.5 98.5L277 101L270.5 103.5L268 110L265.5 103.5L259 101L265.5 98.5L268 92Z" fill="#7FD4CD" />
+          <path d="M244 52L246 57L251 59L246 61L244 66L242 61L237 59L242 57L244 52Z" fill="#F4EFE1" fill-opacity="0.85" />
+          <circle cx="118" cy="128" r="2.5" fill="#CFC6F5" fill-opacity="0.8" />
+          <circle cx="72" cy="138" r="2" fill="#F4EFE1" fill-opacity="0.65" />
+          <circle cx="288" cy="148" r="2.5" fill="#CFC6F5" fill-opacity="0.7" />
+          <circle cx="136" cy="56" r="2" fill="#7FD4CD" fill-opacity="0.8" />
+
+          <!-- Soft Cloud Base -->
+          <ellipse cx="180" cy="256" rx="126" ry="22" fill="#0B1021" fill-opacity="0.65" />
+
+          <!-- Open Storybook -->
+          <!-- Back cover -->
+          <path
+            d="M66 206C66 201.582 69.5817 198 74 198H174C177.314 198 180 200.686 180 204C180 200.686 182.686 198 186 198H286C290.418 198 294 201.582 294 206V252C294 256.418 290.418 260 286 260H188C184.4 260 181.2 262.1 180 265C178.8 262.1 175.6 260 172 260H74C69.5817 260 66 256.418 66 252V206Z"
+            fill="#57BAB2"
+          />
+          <!-- Left page -->
+          <path
+            d="M78 192C78 187.582 81.5817 184 86 184H142C160.225 184 176 191.5 180 202V251C174 242 158 236 142 236H86C81.5817 236 78 232.418 78 228V192Z"
+            fill="#FCFAF3"
+          />
+          <!-- Right page -->
+          <path
+            d="M282 192C282 187.582 278.418 184 274 184H218C199.775 184 184 191.5 180 202V251C186 242 202 236 218 236H274C278.418 236 282 232.418 282 228V192Z"
+            fill="#F4EFE1"
+          />
+          <!-- Center spine shadow -->
+          <path d="M180 202V251" stroke="#C7BFA8" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Subtle rhyme lines on pages -->
+          <path d="M98 198H146" stroke="#B4A7EB" stroke-width="3" stroke-linecap="round" />
+          <path d="M98 210H154" stroke="#D7D0BE" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M98 221H140" stroke="#D7D0BE" stroke-width="2.5" stroke-linecap="round" />
+
+          <path d="M214 198H262" stroke="#57BAB2" stroke-width="3" stroke-linecap="round" />
+          <path d="M206 210H262" stroke="#D7D0BE" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M220 221H262" stroke="#D7D0BE" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Floating bookmark ribbon -->
+          <path d="M180 249V270L186 265L192 270V249" fill="#B4A7EB" />
+        </svg>
+      </div>
+
+      <!-- Brand Copy & Auth Actions -->
+      <div class="welcome-content">
+        <div class="brand-mark">
+          <span class="badge badge-lavender">Bedtime Stories &amp; Rhymes</span>
+        </div>
+        <h1 class="brand-title">Rhyme<span>Time</span></h1>
+        <p class="tagline">
+          Gentle rhymes, soft melodies, and calm stories crafted for peaceful nights.
+        </p>
+
+        <div class="auth-actions" id="welcome-actions">
+          <button class="btn btn-primary" type="button" id="btn-show-login">
+            Login
+          </button>
+          <button class="btn btn-outline" type="button" id="btn-show-register">
+            Register
+          </button>
+        </div>
+
+        <!-- Login Form Panel -->
+        <form class="auth-panel" id="login-panel" aria-label="Login form">
+          <h3>Welcome back</h3>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" class="input" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" class="input" type="password" placeholder="Enter your password" required />
+          </div>
+          <button class="btn btn-primary" type="submit" style="width: 100%; margin-top: var(--space-2);">
+            Sign In
+          </button>
+          <div class="panel-footer">
+            <a href="#" id="link-to-register">Need an account? Register</a>
+            <a href="#" class="link-back">Back</a>
+          </div>
+        </form>
+
+        <!-- Register Form Panel -->
+        <form class="auth-panel" id="register-panel" aria-label="Register form">
+          <h3>Create your account</h3>
+          <div class="field">
+            <label for="reg-name">Name</label>
+            <input id="reg-name" class="input" type="text" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" class="input" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" class="input" type="password" placeholder="Create a password" required />
+          </div>
+          <button class="btn btn-secondary" type="submit" style="width: 100%; margin-top: var(--space-2);">
+            Create Account
+          </button>
+          <div class="panel-footer">
+            <a href="#" id="link-to-login">Already have an account? Login</a>
+            <a href="#" class="link-back">Back</a>
+          </div>
+        </form>
+
+        <p class="welcome-note">
+          Calm, screen-friendly colors designed for quiet evening reading.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const actions = document.getElementById("welcome-actions");
+    const loginPanel = document.getElementById("login-panel");
+    const registerPanel = document.getElementById("register-panel");
+
+    function showPanel(panel) {
+      actions.style.display = panel ? "none" : "flex";
+      loginPanel.classList.toggle("is-active", panel === "login");
+      registerPanel.classList.toggle("is-active", panel === "register");
+    }
+
+    document.getElementById("btn-show-login").addEventListener("click", () => showPanel("login"));
+    document.getElementById("btn-show-register").addEventListener("click", () => showPanel("register"));
+    document.getElementById("link-to-register").addEventListener("click", (e) => {
+      e.preventDefault();
+      showPanel("register");
+    });
+    document.getElementById("link-to-login").addEventListener("click", (e) => {
+      e.preventDefault();
+      showPanel("login");
+    });
+    document.querySelectorAll(".link-back").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        showPanel(null);
+      });
+    });
+
+    loginPanel.addEventListener("submit", (e) => e.preventDefault());
+    registerPanel.addEventListener("submit", (e) => e.preventDefault());
+  </script>
+</body>
+</html>
