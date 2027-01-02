@@ -122,6 +122,10 @@ export default function HomeScreen({ navigation }) {
       navigation.navigate("BedtimeRoutine");
       return;
     }
+    if (card.id === "timer" && navigation) {
+      navigation.navigate("SleepTimer");
+      return;
+    }
     setStatusMessage(`Opening ${card.title} for ${childNickname}…`);
   };
 

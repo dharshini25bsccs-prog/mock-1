@@ -4,6 +4,7 @@ import HomeScreen from "../screens/HomeScreen";
 import LibraryScreen from "../screens/LibraryScreen";
 import AddRecordingScreen from "../screens/AddRecordingScreen";
 import BedtimeRoutineScreen from "../screens/BedtimeRoutineScreen";
+import SleepTimerScreen from "../screens/SleepTimerScreen";
 import { colors } from "../theme/bedtimeTheme";
 
 const Stack = createNativeStackNavigator();
@@ -22,6 +23,7 @@ export default function AppStack() {
       <Stack.Screen name="Library" component={LibraryScreen} />
       <Stack.Screen name="AddRecording" component={AddRecordingScreen} />
       <Stack.Screen name="BedtimeRoutine" component={BedtimeRoutineScreen} />
+      <Stack.Screen name="SleepTimer" component={SleepTimerScreen} />
     </Stack.Navigator>
   );
 }
