@@ -140,9 +140,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   favoriteBtn: {
-    minHeight: 32,
+    minHeight: 44,
+    minWidth: 44,
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.sm,
   },
   favoriteText: {
     fontSize: typography.xs,

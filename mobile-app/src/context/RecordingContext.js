@@ -69,6 +69,13 @@ function recordingReducer(state, action) {
     case "DELETE_RECORDING":
       return state.filter((item) => item.id !== action.payload);
 
+    case "TOGGLE_FAVORITE":
+      return state.map((item) =>
+        item.id === action.payload
+          ? { ...item, isFavorite: !item.isFavorite }
+          : item
+      );
+
     default:
       return state;
   }
@@ -187,6 +194,16 @@ export function RecordingProvider({ children }) {
     return { ok: true };
   };
 
+  const toggleFavorite = async (id) => {
+    if (!user?.id || !id) return { ok: false, error: "Recording ID is required." };
+    dispatch({ type: "TOGGLE_FAVORITE", payload: id });
+    const nextList = recordings.map((item) =>
+      item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
+    );
+    await persist(nextList);
+    return { ok: true };
+  };
+
   return (
     <RecordingContext.Provider
       value={{
@@ -195,6 +212,7 @@ export function RecordingProvider({ children }) {
         addRecording,
         updateRecording,
         deleteRecording,
+        toggleFavorite,
       }}
     >
       {children}

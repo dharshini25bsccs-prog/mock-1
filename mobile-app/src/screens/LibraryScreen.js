@@ -29,7 +29,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function LibraryScreen({ navigation }) {
-  const { recordings, updateRecording } = useRecordings();
+  const { recordings, toggleFavorite } = useRecordings();
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -64,7 +64,7 @@ export default function LibraryScreen({ navigation }) {
   }, [recordings, activeFilter, searchQuery, sortBy]);
 
   const handleToggleFavorite = async (target) => {
-    await updateRecording({ id: target.id, isFavorite: !target.isFavorite });
+    await toggleFavorite(target.id);
   };
 
   const handleCycleSort = () => {
