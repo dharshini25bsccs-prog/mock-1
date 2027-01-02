@@ -4,10 +4,12 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  AppState,
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Audio } from "expo-av";
 import AppTextInput from "../components/AppTextInput";
 import AppButton from "../components/AppButton";
 import { formatDuration } from "../data/sampleContent";
@@ -31,16 +33,68 @@ export default function AddRecordingScreen({ navigation }) {
   const [isRecording, setIsRecording] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [duration, setDuration] = useState(0);
-  const [hasRecording, setHasRecording] = useState(false);
+  const [recordingUri, setRecordingUri] = useState(null);
   const [permissionError, setPermissionError] = useState("");
   const [formError, setFormError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
 
+  const recordingRef = useRef(null);
+  const soundRef = useRef(null);
   const timerRef = useRef(null);
 
+  const clearTimer = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const unloadSound = async () => {
+    if (soundRef.current) {
+      try {
+        await soundRef.current.stopAsync();
+        await soundRef.current.unloadAsync();
+      } catch {
+        // Ignore cleanup errors
+      }
+      soundRef.current = null;
+    }
+    setIsPreviewing(false);
+  };
+
+  // Stop recording safely if the app is interrupted or backgrounded (no background recording)
   useEffect(() => {
+    const subscription = AppState.addEventListener("change", async (nextState) => {
+      if (nextState !== "active") {
+        if (recordingRef.current) {
+          try {
+            clearTimer();
+            await recordingRef.current.stopAndUnloadAsync();
+            const uri = recordingRef.current.getURI();
+            recordingRef.current = null;
+            setIsRecording(false);
+            if (uri) {
+              setRecordingUri(uri);
+              setStatusMessage("Recording paused because the app left the foreground.");
+            }
+          } catch {
+            recordingRef.current = null;
+            setIsRecording(false);
+            setFormError("Recording was interrupted. Please try recording again.");
+          }
+        }
+        await unloadSound();
+      }
+    });
+
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      subscription.remove();
+      clearTimer();
+      unloadSound();
+      if (recordingRef.current) {
+        recordingRef.current.stopAndUnloadAsync().catch(() => {});
+        recordingRef.current = null;
+      }
     };
   }, []);
 
@@ -50,59 +104,120 @@ export default function AddRecordingScreen({ navigation }) {
     setPermissionError("");
 
     try {
-      // Prototype-safe microphone permission check.
-      // When expo-av is installed, replace with Audio.requestPermissionsAsync().
-      const micGranted = true;
-      if (!micGranted) {
+      await unloadSound();
+
+      const permission = await Audio.requestPermissionsAsync();
+      if (!permission.granted) {
         setPermissionError(
           "Microphone permission is required to record. Please allow access in device settings."
         );
         return;
       }
 
-      setIsPreviewing(false);
-      setHasRecording(false);
+      // Never record in the background
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+      });
+
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
+
+      recordingRef.current = recording;
+      setRecordingUri(null);
       setDuration(0);
       setIsRecording(true);
-      setStatusMessage("Recording in progress…");
+      setStatusMessage("Recording in progress (local only, never uploaded)…");
 
       timerRef.current = setInterval(() => {
         setDuration((prev) => prev + 1);
       }, 1000);
     } catch {
       setPermissionError(
-        "Unable to access the microphone. Please check permissions and try again."
+        "Unable to start microphone recording. Please check permissions and try again."
       );
+      setIsRecording(false);
     }
   };
 
-  const handleStopRecording = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    setIsRecording(false);
-
-    if (duration > 0) {
-      setHasRecording(true);
-      setStatusMessage(`Recording stopped (${formatDuration(duration)}). Ready to preview or save.`);
-    } else {
-      setHasRecording(false);
-      setFormError("Recording is empty. Please record at least 1 second before saving.");
-    }
-  };
-
-  const handlePreview = () => {
-    if (!hasRecording || duration <= 0) {
-      setFormError("No recording to preview yet. Tap Start to record first.");
+  const handleStopRecording = async () => {
+    clearTimer();
+    if (!recordingRef.current) {
+      setIsRecording(false);
       return;
     }
+
+    try {
+      await recordingRef.current.stopAndUnloadAsync();
+      const uri = recordingRef.current.getURI();
+      recordingRef.current = null;
+      setIsRecording(false);
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+      });
+
+      if (!uri || duration <= 0) {
+        setRecordingUri(null);
+        setFormError("Recording is empty or missing. Please record at least 1 second.");
+        return;
+      }
+
+      setRecordingUri(uri);
+      setStatusMessage(
+        `Recording stopped (${formatDuration(duration)}). Ready to preview, replace, delete, or save.`
+      );
+    } catch {
+      recordingRef.current = null;
+      setIsRecording(false);
+      setFormError("Recording stopped unexpectedly. Please try again.");
+    }
+  };
+
+  const handlePreview = async () => {
     setFormError("");
-    setIsPreviewing((prev) => {
-      const next = !prev;
-      setStatusMessage(next ? "Previewing your recording…" : "Preview paused.");
-      return next;
-    });
+    if (!recordingUri) {
+      setFormError("No recording file available to preview.");
+      return;
+    }
+
+    try {
+      if (isPreviewing && soundRef.current) {
+        await unloadSound();
+        setStatusMessage("Preview stopped.");
+        return;
+      }
+
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: recordingUri },
+        { shouldPlay: true },
+        (playbackStatus) => {
+          if (playbackStatus.didJustFinish) {
+            unloadSound();
+            setStatusMessage("Preview finished.");
+          }
+        }
+      );
+
+      soundRef.current = sound;
+      setIsPreviewing(true);
+      setStatusMessage("Previewing local recording…");
+    } catch {
+      setFormError("Could not play this recording. The file may be missing or unreadable.");
+      await unloadSound();
+    }
+  };
+
+  const handleDeleteRecording = async () => {
+    await unloadSound();
+    setRecordingUri(null);
+    setDuration(0);
+    setFormError("");
+    setStatusMessage("Recording deleted. Tap Start to record a new one.");
   };
 
   const handleSave = async () => {
@@ -114,8 +229,8 @@ export default function AddRecordingScreen({ navigation }) {
       return;
     }
 
-    if (!hasRecording || duration <= 0) {
-      setFormError("Cannot save an empty recording. Please record audio first.");
+    if (!recordingUri || duration <= 0) {
+      setFormError("Cannot save an empty or missing recording. Please record audio first.");
       return;
     }
 
@@ -138,7 +253,7 @@ export default function AddRecordingScreen({ navigation }) {
       recordedByRole: contributorName.trim(),
       createdAt: new Date().toISOString(),
       duration,
-      mediaUri: `local://recordings/rec-${Date.now()}.m4a`,
+      mediaUri: recordingUri, // Saved locally only; never uploaded
       description: description.trim() || "A calm bedtime recording.",
       isFavorite: false,
     };
@@ -150,18 +265,20 @@ export default function AddRecordingScreen({ navigation }) {
         CUSTOM_RECORDINGS_KEY,
         JSON.stringify([newRecording, ...existing])
       );
+      setStatusMessage("Recording saved locally.");
+      navigation.goBack();
     } catch {
-      // Non-blocking in prototype
+      setFormError("Failed to save recording locally. Please try again.");
     }
-
-    setStatusMessage("Recording saved to your library.");
-    navigation.goBack();
   };
 
-  const handleCancel = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setIsRecording(false);
-    setIsPreviewing(false);
+  const handleCancel = async () => {
+    clearTimer();
+    await unloadSound();
+    if (recordingRef.current) {
+      await recordingRef.current.stopAndUnloadAsync().catch(() => {});
+      recordingRef.current = null;
+    }
     navigation.goBack();
   };
 
@@ -173,7 +290,7 @@ export default function AddRecordingScreen({ navigation }) {
       >
         <Text style={styles.title}>Add Recording</Text>
         <Text style={styles.subtitle}>
-          Capture a calm rhyme, story, lullaby, or family message.
+          Record locally with Expo Audio. Nothing is uploaded or recorded in the background.
         </Text>
 
         {/* Form Fields */}
@@ -232,7 +349,7 @@ export default function AddRecordingScreen({ navigation }) {
         {/* Audio Recorder Panel */}
         <View style={styles.recorderCard}>
           <Text style={styles.recorderLabel}>
-            {isRecording ? "RECORDING" : hasRecording ? "READY TO SAVE" : "READY TO RECORD"}
+            {isRecording ? "RECORDING" : recordingUri ? "RECORDING READY" : "READY TO RECORD"}
           </Text>
           <Text
             style={styles.durationText}
@@ -243,11 +360,11 @@ export default function AddRecordingScreen({ navigation }) {
 
           <View style={styles.controlsRow}>
             <AppButton
-              title="Start"
+              title={recordingUri && !isRecording ? "Replace" : "Start"}
               variant="primary"
               onPress={handleStartRecording}
               style={styles.controlBtn}
-              accessibilityLabel="Start recording"
+              accessibilityLabel={recordingUri ? "Replace recording" : "Start recording"}
             />
             <AppButton
               title="Stop"
@@ -257,13 +374,24 @@ export default function AddRecordingScreen({ navigation }) {
               accessibilityLabel="Stop recording"
             />
             <AppButton
-              title={isPreviewing ? "Pause" : "Preview"}
+              title={isPreviewing ? "Stop Preview" : "Preview"}
               variant="secondary"
               onPress={handlePreview}
               style={styles.controlBtn}
-              accessibilityLabel={isPreviewing ? "Pause preview" : "Preview recording"}
+              accessibilityLabel={isPreviewing ? "Stop preview" : "Preview recording"}
             />
           </View>
+
+          {recordingUri && !isRecording ? (
+            <TouchableOpacity
+              style={styles.deleteBtn}
+              onPress={handleDeleteRecording}
+              accessibilityRole="button"
+              accessibilityLabel="Delete current recording before saving"
+            >
+              <Text style={styles.deleteBtnText}>Delete Recording</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {permissionError ? (
@@ -287,10 +415,10 @@ export default function AddRecordingScreen({ navigation }) {
         {/* Save / Cancel Actions */}
         <View style={styles.footerActions}>
           <AppButton
-            title="Save Recording"
+            title="Save Locally"
             variant="primary"
             onPress={handleSave}
-            accessibilityLabel="Save recording"
+            accessibilityLabel="Save recording locally"
           />
           <AppButton
             title="Cancel"
@@ -397,6 +525,16 @@ const styles = StyleSheet.create({
   controlBtn: {
     flex: 1,
     paddingHorizontal: spacing.sm,
+  },
+  deleteBtn: {
+    marginTop: spacing.base,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  deleteBtnText: {
+    color: colors.danger,
+    fontSize: typography.sm,
+    fontWeight: "600",
   },
   errorText: {
     color: colors.danger,
