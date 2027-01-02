@@ -8,14 +8,12 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Audio } from "expo-av";
 import AppTextInput from "../components/AppTextInput";
 import AppButton from "../components/AppButton";
+import { useRecordings } from "../context/RecordingContext";
 import { formatDuration } from "../data/sampleContent";
 import { colors, spacing, radius, typography, shadows } from "../theme/bedtimeTheme";
-
-const CUSTOM_RECORDINGS_KEY = "@rhymetime_custom_recordings";
 
 const CONTENT_TYPES = [
   { key: "rhyme", label: "Rhyme" },
@@ -25,6 +23,7 @@ const CONTENT_TYPES = [
 ];
 
 export default function AddRecordingScreen({ navigation }) {
+  const { addRecording } = useRecordings();
   const [title, setTitle] = useState("");
   const [contentType, setContentType] = useState("lullaby");
   const [description, setDescription] = useState("");
@@ -244,32 +243,25 @@ export default function AddRecordingScreen({ navigation }) {
       return;
     }
 
-    const newRecording = {
-      id: `rec-${Date.now()}`,
+    const result = await addRecording({
       ownerId: "caregiver-demo-1",
       childProfileId: "child-star-1",
       title: title.trim(),
       contentType,
       recordedByRole: contributorName.trim(),
-      createdAt: new Date().toISOString(),
       duration,
       mediaUri: recordingUri, // Saved locally only; never uploaded
       description: description.trim() || "A calm bedtime recording.",
       isFavorite: false,
-    };
+    });
 
-    try {
-      const raw = await AsyncStorage.getItem(CUSTOM_RECORDINGS_KEY);
-      const existing = raw ? JSON.parse(raw) : [];
-      await AsyncStorage.setItem(
-        CUSTOM_RECORDINGS_KEY,
-        JSON.stringify([newRecording, ...existing])
-      );
-      setStatusMessage("Recording saved locally.");
-      navigation.goBack();
-    } catch {
-      setFormError("Failed to save recording locally. Please try again.");
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
     }
+
+    setStatusMessage("Recording saved locally.");
+    navigation.goBack();
   };
 
   const handleCancel = async () => {

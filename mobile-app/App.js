@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import AuthStack from "./src/navigation/AuthStack";
 import AppStack from "./src/navigation/AppStack";
 import { AuthProvider, useAuth } from "./src/context/AuthContext";
+import { RecordingProvider } from "./src/context/RecordingContext";
 import { colors, spacing, typography } from "./src/theme/bedtimeTheme";
 
 const navigationTheme = {
@@ -45,10 +46,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="light" backgroundColor={colors.midnight900} />
-        <NavigationContainer theme={navigationTheme}>
-          <RootNavigator />
-        </NavigationContainer>
+        <RecordingProvider>
+          <StatusBar style="light" backgroundColor={colors.midnight900} />
+          <NavigationContainer theme={navigationTheme}>
+            <RootNavigator />
+          </NavigationContainer>
+        </RecordingProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

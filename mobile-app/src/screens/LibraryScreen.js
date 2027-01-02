@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -8,12 +8,10 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import RecordingCard from "../components/RecordingCard";
-import { SAMPLE_RECORDINGS, formatDuration } from "../data/sampleContent";
+import { useRecordings } from "../context/RecordingContext";
+import { formatDuration } from "../data/sampleContent";
 import { colors, spacing, radius, typography, shadows } from "../theme/bedtimeTheme";
-
-const FAVORITES_KEY = "@rhymetime_favorites";
 
 const FILTERS = [
   { key: "all", label: "All" },
@@ -31,28 +29,11 @@ const SORT_OPTIONS = [
 ];
 
 export default function LibraryScreen({ navigation }) {
-  const [recordings, setRecordings] = useState(SAMPLE_RECORDINGS);
+  const { recordings, updateRecording } = useRecordings();
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [nowPlaying, setNowPlaying] = useState(null);
-
-  useEffect(() => {
-    const loadFavorites = async () => {
-      try {
-        const raw = await AsyncStorage.getItem(FAVORITES_KEY);
-        if (!raw) return;
-        const favIds = JSON.parse(raw);
-        if (!Array.isArray(favIds)) return;
-        setRecordings((prev) =>
-          prev.map((item) => ({ ...item, isFavorite: favIds.includes(item.id) }))
-        );
-      } catch {
-        // Ignore read error in prototype
-      }
-    };
-    loadFavorites();
-  }, []);
 
   const filteredRecordings = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -83,17 +64,7 @@ export default function LibraryScreen({ navigation }) {
   }, [recordings, activeFilter, searchQuery, sortBy]);
 
   const handleToggleFavorite = async (target) => {
-    const updated = recordings.map((item) =>
-      item.id === target.id ? { ...item, isFavorite: !item.isFavorite } : item
-    );
-    setRecordings(updated);
-
-    try {
-      const favIds = updated.filter((i) => i.isFavorite).map((i) => i.id);
-      await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify(favIds));
-    } catch {
-      // Non-blocking in prototype
-    }
+    await updateRecording({ id: target.id, isFavorite: !target.isFavorite });
   };
 
   const handleCycleSort = () => {
