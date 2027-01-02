@@ -106,12 +106,20 @@ export default function HomeScreen({ navigation }) {
   };
 
   const handleStartBedtime = () => {
+    if (navigation) {
+      navigation.navigate("BedtimeRoutine");
+      return;
+    }
     setStatusMessage(`Starting calm bedtime mode for ${childNickname}…`);
   };
 
   const handleCardPress = (card) => {
     if (card.id === "recordings" && navigation) {
       navigation.navigate("Library");
+      return;
+    }
+    if (card.id === "routine" && navigation) {
+      navigation.navigate("BedtimeRoutine");
       return;
     }
     setStatusMessage(`Opening ${card.title} for ${childNickname}…`);
