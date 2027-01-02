@@ -282,7 +282,7 @@ export default function AddRecordingScreen({ navigation }) {
       >
         <Text style={styles.title}>Add Recording</Text>
         <Text style={styles.subtitle}>
-          Record locally with Expo Audio. Nothing is uploaded or recorded in the background.
+          Saved locally in device document storage for your caregiver account. Local storage is not cloud backup.
         </Text>
 
         {/* Form Fields */}

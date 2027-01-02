@@ -1,19 +1,50 @@
 import React, { createContext, useContext, useEffect, useReducer } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as FileSystem from "expo-file-system";
+import { useAuth } from "./AuthContext";
 import { SAMPLE_RECORDINGS } from "../data/sampleContent";
-
-const STORAGE_KEY = "@rhymetime_recordings_store";
 
 const RecordingContext = createContext(null);
 
+function getStorageKey(userId) {
+  return `@rhymetime_recordings_${userId}`;
+}
+
+function getRecordingsDir(userId) {
+  return `${FileSystem.documentDirectory}rhymetime_${userId}/`;
+}
+
 function generateUniqueId() {
   return `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+async function copyAudioToLocalDocumentStorage(userId, recordingId, sourceUri) {
+  if (!sourceUri || sourceUri.startsWith("sample://") || !FileSystem.documentDirectory) {
+    return sourceUri;
+  }
+
+  try {
+    const dir = getRecordingsDir(userId);
+    const dirInfo = await FileSystem.getInfoAsync(dir);
+    if (!dirInfo.exists) {
+      await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
+    }
+
+    const destUri = `${dir}${recordingId}.m4a`;
+    await FileSystem.copyAsync({ from: sourceUri, to: destUri });
+    return destUri;
+  } catch {
+    return sourceUri;
+  }
 }
 
 function recordingReducer(state, action) {
   switch (action.type) {
     case "SET_RECORDINGS":
       return action.payload;
+
+    case "CLEAR_RECORDINGS":
+      return [];
 
     case "ADD_RECORDING": {
       const incoming = action.payload;
@@ -26,9 +57,7 @@ function recordingReducer(state, action) {
               incoming.recordedByRole.trim().toLowerCase() &&
             item.duration === incoming.duration)
       );
-      if (isDuplicate) {
-        return state;
-      }
+      if (isDuplicate) return state;
       return [incoming, ...state];
     }
 
@@ -46,37 +75,68 @@ function recordingReducer(state, action) {
 }
 
 export function RecordingProvider({ children }) {
-  const [recordings, dispatch] = useReducer(recordingReducer, SAMPLE_RECORDINGS);
+  const { user } = useAuth();
+  const [recordings, dispatch] = useReducer(recordingReducer, []);
 
+  // Load only the logged-in caregiver's recordings; clear memory on logout
   useEffect(() => {
-    const loadRecordings = async () => {
+    if (!user?.id) {
+      dispatch({ type: "CLEAR_RECORDINGS" });
+      return;
+    }
+
+    const loadCaregiverRecordings = async () => {
       try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        const key = getStorageKey(user.id);
+        const raw = await AsyncStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             dispatch({ type: "SET_RECORDINGS", payload: parsed });
+            return;
           }
         }
+        // Seed initial sample recordings scoped to this caregiver
+        const seeded = SAMPLE_RECORDINGS.map((item) => ({
+          ...item,
+          ownerId: user.id,
+        }));
+        dispatch({ type: "SET_RECORDINGS", payload: seeded });
+        await AsyncStorage.setItem(key, JSON.stringify(seeded));
       } catch {
-        // Fallback to SAMPLE_RECORDINGS
+        dispatch({ type: "SET_RECORDINGS", payload: [] });
       }
     };
-    loadRecordings();
-  }, []);
+
+    loadCaregiverRecordings();
+  }, [user?.id]);
 
   const persist = async (nextList) => {
+    if (!user?.id) return;
     try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
+      await AsyncStorage.setItem(getStorageKey(user.id), JSON.stringify(nextList));
     } catch {
       // Non-blocking in prototype
     }
   };
 
   const addRecording = async (recordingInput) => {
+    if (!user?.id) {
+      return { ok: false, error: "Please log in to save recordings." };
+    }
+
+    const id = recordingInput.id || generateUniqueId();
+    const localUri = await copyAudioToLocalDocumentStorage(
+      user.id,
+      id,
+      recordingInput.mediaUri
+    );
+
     const newRecording = {
       ...recordingInput,
-      id: recordingInput.id || generateUniqueId(),
+      id,
+      ownerId: user.id,
+      mediaUri: localUri,
       createdAt: recordingInput.createdAt || new Date().toISOString(),
       isFavorite: Boolean(recordingInput.isFavorite),
     };
@@ -104,7 +164,9 @@ export function RecordingProvider({ children }) {
   };
 
   const updateRecording = async (updates) => {
-    if (!updates?.id) return { ok: false, error: "Recording ID is required." };
+    if (!user?.id || !updates?.id) {
+      return { ok: false, error: "Recording ID is required." };
+    }
     dispatch({ type: "UPDATE_RECORDING", payload: updates });
     const nextList = recordings.map((item) =>
       item.id === updates.id ? { ...item, ...updates } : item
@@ -114,6 +176,11 @@ export function RecordingProvider({ children }) {
   };
 
   const deleteRecording = async (id) => {
+    if (!user?.id) return { ok: false, error: "Not logged in." };
+    const target = recordings.find((item) => item.id === id);
+    if (target?.mediaUri && target.mediaUri.startsWith("file://")) {
+      FileSystem.deleteAsync(target.mediaUri, { idempotent: true }).catch(() => {});
+    }
     dispatch({ type: "DELETE_RECORDING", payload: id });
     const nextList = recordings.filter((item) => item.id !== id);
     await persist(nextList);
