@@ -22,17 +22,28 @@ const CONTENT_TYPES = [
   { key: "message", label: "Family Message" },
 ];
 
-export default function AddRecordingScreen({ navigation }) {
-  const { addRecording } = useRecordings();
-  const [title, setTitle] = useState("");
-  const [contentType, setContentType] = useState("lullaby");
-  const [description, setDescription] = useState("");
-  const [contributorName, setContributorName] = useState("");
+export default function AddRecordingScreen({ navigation, route }) {
+  const editingRecording = route?.params?.editingRecording || null;
+  const isEditing = Boolean(editingRecording);
+
+  const { addRecording, updateRecording } = useRecordings();
+  const [title, setTitle] = useState(editingRecording?.title || "");
+  const [contentType, setContentType] = useState(
+    editingRecording?.contentType || "lullaby"
+  );
+  const [description, setDescription] = useState(
+    editingRecording?.description || ""
+  );
+  const [contributorName, setContributorName] = useState(
+    editingRecording?.recordedByRole || ""
+  );
 
   const [isRecording, setIsRecording] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
-  const [duration, setDuration] = useState(0);
-  const [recordingUri, setRecordingUri] = useState(null);
+  const [duration, setDuration] = useState(editingRecording?.duration || 0);
+  const [recordingUri, setRecordingUri] = useState(
+    editingRecording?.mediaUri || null
+  );
   const [permissionError, setPermissionError] = useState("");
   const [formError, setFormError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
@@ -243,6 +254,28 @@ export default function AddRecordingScreen({ navigation }) {
       return;
     }
 
+    if (isEditing) {
+      const result = await updateRecording({
+        id: editingRecording.id,
+        title: title.trim(),
+        contentType,
+        recordedByRole: contributorName.trim(),
+        description: description.trim() || "A calm bedtime recording.",
+        duration,
+        // Keep existing audio URI unchanged unless the caregiver replaced it
+        mediaUri: recordingUri,
+      });
+
+      if (!result.ok) {
+        setFormError(result.error);
+        return;
+      }
+
+      setStatusMessage("Recording updated.");
+      navigation.goBack();
+      return;
+    }
+
     const result = await addRecording({
       ownerId: "caregiver-demo-1",
       childProfileId: "child-star-1",
@@ -280,9 +313,13 @@ export default function AddRecordingScreen({ navigation }) {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>Add Recording</Text>
+        <Text style={styles.title}>
+          {isEditing ? "Edit Recording" : "Add Recording"}
+        </Text>
         <Text style={styles.subtitle}>
-          Saved locally in device document storage for your caregiver account. Local storage is not cloud backup.
+          {isEditing
+            ? "Update details below. Your existing audio file stays unchanged unless you replace it."
+            : "Saved locally in device document storage for your caregiver account. Local storage is not cloud backup."}
         </Text>
 
         {/* Form Fields */}
@@ -407,10 +444,10 @@ export default function AddRecordingScreen({ navigation }) {
         {/* Save / Cancel Actions */}
         <View style={styles.footerActions}>
           <AppButton
-            title="Save Locally"
+            title={isEditing ? "Save Changes" : "Save Locally"}
             variant="primary"
             onPress={handleSave}
-            accessibilityLabel="Save recording locally"
+            accessibilityLabel={isEditing ? "Save recording changes" : "Save recording locally"}
           />
           <AppButton
             title="Cancel"

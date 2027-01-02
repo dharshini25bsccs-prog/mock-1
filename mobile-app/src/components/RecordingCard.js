@@ -30,6 +30,8 @@ export default function RecordingCard({
   recording,
   onPlay,
   onToggleFavorite,
+  onEdit,
+  onDelete,
 }) {
   const {
     title,
@@ -109,6 +111,32 @@ export default function RecordingCard({
         <Text style={styles.playIcon}>▶</Text>
         <Text style={styles.playText}>Play Recording</Text>
       </TouchableOpacity>
+
+      {/* Edit & Delete Controls */}
+      {onEdit || onDelete ? (
+        <View style={styles.manageRow}>
+          {onEdit ? (
+            <TouchableOpacity
+              style={styles.manageBtn}
+              onPress={() => onEdit(recording)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${title}`}
+            >
+              <Text style={styles.editText}>Edit</Text>
+            </TouchableOpacity>
+          ) : null}
+          {onDelete ? (
+            <TouchableOpacity
+              style={[styles.manageBtn, styles.deleteManageBtn]}
+              onPress={() => onDelete(recording)}
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${title}`}
+            >
+              <Text style={styles.deleteText}>Delete</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -204,6 +232,34 @@ const styles = StyleSheet.create({
   },
   playText: {
     color: colors.midnight950,
+    fontSize: typography.sm,
+    fontWeight: "600",
+  },
+  manageRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  manageBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.midnight600,
+    backgroundColor: colors.midnight900,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteManageBtn: {
+    borderColor: "rgba(217, 140, 150, 0.45)",
+  },
+  editText: {
+    color: colors.teal300,
+    fontSize: typography.sm,
+    fontWeight: "600",
+  },
+  deleteText: {
+    color: colors.danger,
     fontSize: typography.sm,
     fontWeight: "600",
   },

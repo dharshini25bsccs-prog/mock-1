@@ -5,6 +5,7 @@ import {
   FlatList,
   TextInput,
   TouchableOpacity,
+  Alert,
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -29,7 +30,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function LibraryScreen({ navigation }) {
-  const { recordings, toggleFavorite } = useRecordings();
+  const { recordings, toggleFavorite, deleteRecording } = useRecordings();
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -65,6 +66,28 @@ export default function LibraryScreen({ navigation }) {
 
   const handleToggleFavorite = async (target) => {
     await toggleFavorite(target.id);
+  };
+
+  const handleEdit = (target) => {
+    navigation.navigate("AddRecording", { editingRecording: target });
+  };
+
+  const handleDelete = (target) => {
+    Alert.alert(
+      "Delete recording?",
+      `Are you sure you want to delete "${target.title}"? This cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            if (nowPlaying?.id === target.id) setNowPlaying(null);
+            await deleteRecording(target.id);
+          },
+        },
+      ]
+    );
   };
 
   const handleCycleSort = () => {
@@ -188,6 +211,8 @@ export default function LibraryScreen({ navigation }) {
             recording={item}
             onPlay={setNowPlaying}
             onToggleFavorite={handleToggleFavorite}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
           />
         )}
         ListEmptyComponent={
